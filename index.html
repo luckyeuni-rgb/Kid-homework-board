@@ -136,6 +136,16 @@
     border-radius: 999px;
     margin-bottom: 5px;
   }
+  .sync-badge {
+    display: inline-block;
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    background: #fff; border: 1.5px solid var(--line);
+    padding: 3px 10px; border-radius: 999px;
+    margin-left: 6px; margin-bottom: 5px;
+    cursor: pointer; vertical-align: middle;
+  }
+  .sync-badge.ok { color: #2b8a3e; border-color: #b2f2bb; background: #ebfbee; }
+  .sync-badge.err { color: #c92a2a; border-color: #ffc9c9; background: #fff5f5; }
   .hero-title { font-size: 26px; letter-spacing: -0.01em; color: var(--ink); }
   .hero-sub { font-size: 14px; color: var(--muted); margin-top: 2px; font-weight: 600; }
   .hero-progress {
@@ -550,7 +560,7 @@
       </svg>
     </div>
     <div>
-      <span class="hero-date" id="today-label">오늘</span>
+      <span class="hero-date" id="today-label">오늘</span><button type="button" class="sync-badge" id="sync-badge" title="눌러서 지금 동기화">☁️ 연결 중...</button>
       <h1 class="hero-title">오늘의 숙제 도장판 🌸</h1>
       <div class="hero-sub" id="hero-sub">하나씩 끝내고 별 도장을 꾹 눌러 보자!</div>
     </div>
@@ -860,6 +870,168 @@
     '<svg viewBox="0 0 48 48"><circle cx="14" cy="17" r="4" fill="#d0ebff" stroke="#339af0" stroke-width="2"/><circle cx="34" cy="17" r="4" fill="#d0ebff" stroke="#339af0" stroke-width="2"/><ellipse cx="24" cy="28" rx="14" ry="12" fill="#e7f5ff" stroke="#339af0" stroke-width="2"/><circle cx="19" cy="27" r="1.8" fill="#3a2d2d"/><circle cx="29" cy="27" r="1.8" fill="#3a2d2d"/><ellipse cx="15" cy="30" rx="2.4" ry="1.4" fill="#ffa8a8"/><ellipse cx="33" cy="30" rx="2.4" ry="1.4" fill="#ffa8a8"/><path d="M22 30 Q24 32 26 30" stroke="#3a2d2d" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'
   ];
 
+  var SB_URL = "https://wsentunczrsixicvhyif.supabase.co";
+  var SB_KEY = "sb_publishable_1rd4y2Ng4qoZV7hFH2AxKw_SivF1bej";
+  var SB_ROW = "main";
+  var syncReady = false;
+  var applyingRemote = false;
+  var isDirty = false;
+  var pushTimer = null;
+  var lastSyncedTs = Number(localStorage.getItem("kidboard.cloudTs") || "0") || 0;
+
+  function setSyncBadge(cls, text) {
+    var el = document.getElementById("sync-badge");
+    if (!el) return;
+    el.className = "sync-badge" + (cls ? " " + cls : "");
+    el.textContent = text;
+  }
+
+  function isSyncedKey(key) {
+    return key === KEY.tasks || key === KEY.acads || key === KEY.rewardCustom ||
+      key.indexOf(KEY.donePrefix) === 0 || key.indexOf(KEY.acadDonePrefix) === 0 ||
+      key.indexOf(KEY.logPrefix) === 0;
+  }
+
+  function exportCloudPayload(ts) {
+    var done = {}, acadDone = {}, logs = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (!k) continue;
+      try {
+        if (k.indexOf(KEY.donePrefix) === 0) done[k.slice(KEY.donePrefix.length)] = JSON.parse(localStorage.getItem(k));
+        else if (k.indexOf(KEY.acadDonePrefix) === 0) acadDone[k.slice(KEY.acadDonePrefix.length)] = JSON.parse(localStorage.getItem(k));
+        else if (k.indexOf(KEY.logPrefix) === 0) logs[k.slice(KEY.logPrefix.length)] = JSON.parse(localStorage.getItem(k));
+      } catch (e) {}
+    }
+    return {
+      updatedAt: ts,
+      tasks: tasks,
+      acads: acads,
+      done: done,
+      acadDone: acadDone,
+      logs: logs,
+      rewardCustom: readJSON(KEY.rewardCustom, null)
+    };
+  }
+
+  function applyCloudPayload(data) {
+    if (!data || typeof data !== "object") return;
+    applyingRemote = true;
+    try {
+      var toRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf(KEY.donePrefix) === 0 || k.indexOf(KEY.acadDonePrefix) === 0 || k.indexOf(KEY.logPrefix) === 0)) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach(function (k) { localStorage.removeItem(k); });
+
+      if (Array.isArray(data.tasks)) {
+        tasks = data.tasks;
+        localStorage.setItem(KEY.tasks, JSON.stringify(tasks));
+      }
+      if (Array.isArray(data.acads)) {
+        acads = data.acads;
+        localStorage.setItem(KEY.acads, JSON.stringify(acads));
+      }
+      if (data.rewardCustom) {
+        localStorage.setItem(KEY.rewardCustom, JSON.stringify(data.rewardCustom));
+      } else {
+        localStorage.removeItem(KEY.rewardCustom);
+      }
+      if (data.done && typeof data.done === "object") {
+        Object.keys(data.done).forEach(function (d) {
+          localStorage.setItem(KEY.donePrefix + d, JSON.stringify(data.done[d]));
+        });
+      }
+      if (data.acadDone && typeof data.acadDone === "object") {
+        Object.keys(data.acadDone).forEach(function (d) {
+          localStorage.setItem(KEY.acadDonePrefix + d, JSON.stringify(data.acadDone[d]));
+        });
+      }
+      if (data.logs && typeof data.logs === "object") {
+        Object.keys(data.logs).forEach(function (d) {
+          localStorage.setItem(KEY.logPrefix + d, JSON.stringify(data.logs[d]));
+        });
+      }
+      if (data.updatedAt) {
+        lastSyncedTs = Number(data.updatedAt) || Date.now();
+        localStorage.setItem("kidboard.cloudTs", String(lastSyncedTs));
+      }
+    } finally {
+      applyingRemote = false;
+    }
+    renderTasks();
+    renderWeek();
+    renderAcads();
+  }
+
+  function pushToCloud() {
+    if (!SB_URL || !SB_KEY) return;
+    var ts = Date.now();
+    lastSyncedTs = ts;
+    localStorage.setItem("kidboard.cloudTs", String(ts));
+    var payload = exportCloudPayload(ts);
+    setSyncBadge("", "☁️ 저장 중...");
+    fetch(SB_URL + "/rest/v1/kid_board_state?on_conflict=id", {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates"
+      },
+      body: JSON.stringify({ id: SB_ROW, data: payload, updated_at: new Date(ts).toISOString() })
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      isDirty = false;
+      setSyncBadge("ok", "☁️ 실시간 연결됨");
+    }).catch(function () {
+      setSyncBadge("err", "☁️ 오프라인 저장");
+    });
+  }
+
+  function scheduleCloudPush() {
+    if (!syncReady || applyingRemote) return;
+    isDirty = true;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(pushToCloud, 300);
+  }
+
+  function pullFromCloud(forceToast) {
+    if (!SB_URL || !SB_KEY || isDirty) return;
+    fetch(SB_URL + "/rest/v1/kid_board_state?id=eq." + encodeURIComponent(SB_ROW) + "&select=data", {
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY
+      },
+      cache: "no-store"
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows) || rows.length === 0) {
+        pushToCloud();
+        return;
+      }
+      var remote = rows[0] && rows[0].data;
+      if (!remote || !remote.updatedAt) {
+        pushToCloud();
+        return;
+      }
+      if (Number(remote.updatedAt) > lastSyncedTs) {
+        applyCloudPayload(remote);
+        if (forceToast) showToast("새 기록을 불러왔어요 ☁️");
+      } else if (lastSyncedTs === 0 && Number(remote.updatedAt) > 0) {
+        applyCloudPayload(remote);
+      }
+      setSyncBadge("ok", "☁️ 실시간 연결됨");
+    }).catch(function () {
+      setSyncBadge("err", "☁️ 오프라인");
+    });
+  }
+
   /* ------------------------------------------------------------------
      저장소 도우미
   ------------------------------------------------------------------ */
@@ -875,6 +1047,7 @@
   function writeJSON(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      if (isSyncedKey(key)) scheduleCloudPush();
       return true;
     } catch (e) {
       return false;
@@ -887,7 +1060,10 @@
     try { localStorage.setItem(key, value); return true; } catch (e) { return false; }
   }
   function removeKey(key) {
-    try { localStorage.removeItem(key); } catch (e) {}
+    try {
+      localStorage.removeItem(key);
+      if (isSyncedKey(key)) scheduleCloudPush();
+    } catch (e) {}
   }
 
   /* ------------------------------------------------------------------
@@ -1614,12 +1790,26 @@
   }
 
   /* ------------------------------------------------------------------
-     첫 렌더
+     첫 렌더 + 실시간 동기화 시작
   ------------------------------------------------------------------ */
   renderTasks();
   renderWeek();
   renderSchool();
   renderAcads();
+  syncReady = true;
+
+  var syncBadgeEl = document.getElementById("sync-badge");
+  if (syncBadgeEl) {
+    syncBadgeEl.addEventListener("click", function () {
+      pullFromCloud(true);
+    });
+  }
+  pullFromCloud(false);
+  setInterval(function () { pullFromCloud(false); }, 5000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") pullFromCloud(false);
+  });
+  window.addEventListener("focus", function () { pullFromCloud(false); });
 })();
 </script>
 </body>

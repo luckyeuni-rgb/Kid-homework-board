@@ -7,7 +7,6 @@ set -euo pipefail
 OWNER="luckyeuni-rgb"
 REPO="kid-homework-board"
 BRANCH="main"
-URL="https://${OWNER}.github.io/${REPO}/"
 MSG="${1:-숙제 도장판 업데이트 $(date '+%Y-%m-%d %H:%M')}"
 
 cd "$(dirname "$0")"
@@ -26,6 +25,10 @@ if ! gh repo view "${OWNER}/${REPO}" >/dev/null 2>&1; then
   gh repo create "${OWNER}/${REPO}" --public \
     --description "딸램 숙제 도장판 · 오늘의 숙제 & 알림장 (아이패드 홈 화면 앱)"
 fi
+
+# 실제 저장소 이름(대소문자)으로 Pages 주소를 만든다.
+REAL_NAME=$(gh api "repos/${OWNER}/${REPO}" --jq '.name' 2>/dev/null || echo "$REPO")
+URL="https://${OWNER}.github.io/${REAL_NAME}/"
 
 if ! git remote get-url origin >/dev/null 2>&1; then
   git remote add origin "https://github.com/${OWNER}/${REPO}.git"

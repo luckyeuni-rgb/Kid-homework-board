@@ -459,51 +459,6 @@
   .modal-card h2 { font-size: 25px; color: var(--pink); }
   .modal-card p { margin: 8px 0 14px; font-size: 14.5px; color: var(--muted); font-weight: 600; line-height: 1.6; }
   .celeb-stars { font-size: 24px; letter-spacing: 4px; margin-bottom: 14px; min-height: 30px; }
-  .reward-card {
-    background: linear-gradient(135deg, #fff5f8, #fff9db);
-    border: 2px solid #ffd43b;
-    border-radius: 16px;
-    padding: 12px 14px;
-    margin: 0 0 14px;
-    text-align: left;
-  }
-  .reward-card-label { font-family: "Jua", sans-serif; font-size: 13px; color: #e67700; margin-bottom: 4px; }
-  .reward-card-title { font-weight: 800; font-size: 14.5px; color: var(--ink); margin-bottom: 10px; line-height: 1.35; }
-  .reward-play-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; padding: 11px 14px; border-radius: 12px; background: #ff0033; color: #fff;
-    font-family: "Jua", sans-serif; font-size: 16px; text-decoration: none; border: 0; cursor: pointer;
-    box-shadow: 0 4px 10px rgba(255, 0, 51, 0.25);
-  }
-  .video-modal-card {
-    background: #fff; border-radius: 22px; padding: 16px; width: min(560px, 94vw);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.35); text-align: center;
-  }
-  .video-modal-title { font-family: var(--display); font-size: 17px; color: var(--ink); margin-bottom: 4px; }
-  .video-modal-note { font-size: 12px; color: var(--pink-deep); font-weight: 700; margin-bottom: 10px; }
-  .video-frame-wrap {
-    position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
-    border-radius: 14px; overflow: hidden; margin-bottom: 12px;
-  }
-  .video-frame-wrap iframe, .video-frame-wrap > div { width: 100%; height: 100%; border: 0; }
-  .reward-banner button {
-    flex-shrink: 0; padding: 7px 12px; border-radius: 10px; background: #ff0033; color: #fff;
-    font-family: "Jua", sans-serif; font-size: 13.5px; border: 0; cursor: pointer;
-  }
-  .reward-banner {
-    margin-top: 10px; padding: 11px 13px; border-radius: 14px;
-    border: 2px dashed var(--line); background: var(--surface-2);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    font-size: 13.5px; font-weight: 700; color: var(--muted);
-  }
-  .reward-banner.unlocked {
-    border-style: solid; border-color: #ffd43b;
-    background: linear-gradient(135deg, #fff9db, #fff0f5); color: var(--ink);
-  }
-  .reward-banner a {
-    flex-shrink: 0; background: #ff0033; color: #fff; text-decoration: none;
-    font-family: "Jua", sans-serif; font-size: 13.5px; padding: 7px 12px; border-radius: 10px;
-  }
   .btn-primary {
     border: none; background: linear-gradient(135deg, var(--pink), var(--coral)); color: #fff;
     font-size: 17px; padding: 13px 30px; border-radius: 18px; cursor: pointer;
@@ -639,11 +594,6 @@
         <span class="cheer-msg" id="cheer-msg">도장을 다 모으면 축하 카드가 펑! 터져요</span>
         <button type="button" class="btn-celebrate" id="btn-celebrate">축하 카드 🎉</button>
       </div>
-      <div class="reward-banner" id="reward-banner">
-        <span id="reward-banner-text">🔒 숙제를 다 모으면 오늘의 흔한남매 영상이 열려요!</span>
-        <button type="button" id="reward-banner-link" hidden>보러 가기 ▶</button>
-      </div>
-
       <div class="week-strip" id="week-strip" aria-label="최근 7일 도장 기록"></div>
     </section>
 
@@ -745,27 +695,6 @@
       </form>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>🎬 오늘의 보상 영상</h2>
-        <button class="btn-sm" id="btn-toggle-reward-form" type="button" aria-expanded="false">영상 바꾸기</button>
-      </div>
-      <div style="font-size:13.5px;color:var(--ink);font-weight:700" id="reward-preview-title"></div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px">숙제 도장을 다 모으면 오늘의 영상 1편이 열려요! (기본: 흔한남매)</div>
-      <form class="add-form" id="reward-form">
-        <div class="row">
-          <input id="r-title" type="text" placeholder="영상 제목 (예: 흔한남매 방탈출)" maxlength="60">
-        </div>
-        <div class="row">
-          <input id="r-url" type="url" placeholder="유튜브 링크 (비우면 기본 흔한남매로 돌아가요)" maxlength="200">
-        </div>
-        <div class="row">
-          <button class="btn-sm primary" type="submit" style="flex:1">보상 영상 저장하기</button>
-          <button class="btn-sm" id="btn-reset-reward-lock" type="button">오늘 시청 잠금 풀기</button>
-        </div>
-      </form>
-    </section>
-
   </div>
 </main>
 
@@ -795,21 +724,7 @@
     <h2 id="celeb-title">오늘 도장 다 모았어!</h2>
     <p id="celeb-sub">하나씩 척척 해내는 모습이 정말 멋져요 🌟</p>
     <div class="celeb-stars" id="celeb-stars"></div>
-    <div class="reward-card" id="celeb-reward-card" hidden>
-      <div class="reward-card-label">🎁 오늘의 보상 영상 (하루 1편)</div>
-      <div class="reward-card-title" id="celeb-reward-title"></div>
-      <button type="button" class="reward-play-btn" id="celeb-reward-link">🎬 영상 보러 가기 ▶</button>
-    </div>
     <button type="button" class="btn-primary" id="celeb-close">좋아, 신난다!</button>
-  </div>
-</div>
-
-<div class="modal" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" hidden>
-  <div class="video-modal-card">
-    <div class="video-modal-title" id="video-modal-title">🎬 오늘의 보상 영상</div>
-    <div class="video-modal-note">딱 이 영상 1편만 볼 수 있어요! 다른 영상으로 넘기면 바로 닫혀요 🌙</div>
-    <div class="video-frame-wrap"><div id="yt-player-host"></div></div>
-    <button type="button" class="btn-primary" id="video-close-btn">시청 끝내기</button>
   </div>
 </div>
 
@@ -839,21 +754,8 @@
     acadDonePrefix: "kidboard.acdone.",
     logPrefix: "kidboard.aclog.",
     celebratedPrefix: "kidboard.celebrated.",
-    rewardUsedPrefix: "kidboard.rewardused.",
-    rewardCustom: "kidboard.reward.custom.v1",
     installTip: "kidboard.installTipDismissed"
   };
-
-  var REWARD_DEFAULTS = [
-    { title: "흔한남매 — 두바이 초콜릿 만들기!ㅋㅋㅋ", url: "https://www.youtube.com/watch?v=U_8ICEacZ5s" },
-    { title: "흔한남매 — 에이미가 으뜸이를 방에 가뒀다? 아바타 방탈출!", url: "https://www.youtube.com/watch?v=Zap6zKUZS0Q" },
-    { title: "흔한남매 — 공감! 물놀이 탐구생활", url: "https://www.youtube.com/watch?v=GB5BXEDbJJk" },
-    { title: "흔한남매 — 전교회장 선거에 나가는 으뜸이!", url: "https://www.youtube.com/watch?v=Ks5WxYcxeDs" },
-    { title: "흔한남매 — 방바꾸다?! 으뜸이 방엔 왜 침대가 없을까?", url: "https://www.youtube.com/watch?v=ZD3haiEj300" },
-    { title: "흔한남매 — 다이어트 몰래 피자먹기 대결", url: "https://www.youtube.com/watch?v=VzL3B8dKw1M" },
-    { title: "흔한남매 — 남매가 하나가 되는 순간들 공감", url: "https://www.youtube.com/watch?v=vztg0s4R2lk" },
-    { title: "흔한남매 — 에이미가 운전해서 주차까지?! 흔한챌린지", url: "https://www.youtube.com/watch?v=lzSOhFMHCmE" }
-  ];
 
   var DEFAULT_TASKS = [
     { id: "t1", emoji: "🔤", title: "루체테 숙제", subject: "영어학원", due_time: "18:35", days: "", order: 1 },
@@ -913,13 +815,13 @@
   }
 
   function isSyncedKey(key) {
-    return key === KEY.tasks || key === KEY.acads || key === KEY.rewardCustom ||
+    return key === KEY.tasks || key === KEY.acads ||
       key.indexOf(KEY.donePrefix) === 0 || key.indexOf(KEY.acadDonePrefix) === 0 ||
-      key.indexOf(KEY.logPrefix) === 0 || key.indexOf(KEY.rewardUsedPrefix) === 0;
+      key.indexOf(KEY.logPrefix) === 0;
   }
 
   function exportCloudPayload(ts) {
-    var done = {}, acadDone = {}, logs = {}, rewardUsed = {};
+    var done = {}, acadDone = {}, logs = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (!k) continue;
@@ -927,7 +829,6 @@
         if (k.indexOf(KEY.donePrefix) === 0) done[k.slice(KEY.donePrefix.length)] = JSON.parse(localStorage.getItem(k));
         else if (k.indexOf(KEY.acadDonePrefix) === 0) acadDone[k.slice(KEY.acadDonePrefix.length)] = JSON.parse(localStorage.getItem(k));
         else if (k.indexOf(KEY.logPrefix) === 0) logs[k.slice(KEY.logPrefix.length)] = JSON.parse(localStorage.getItem(k));
-        else if (k.indexOf(KEY.rewardUsedPrefix) === 0) rewardUsed[k.slice(KEY.rewardUsedPrefix.length)] = JSON.parse(localStorage.getItem(k));
       } catch (e) {}
     }
     return {
@@ -936,9 +837,7 @@
       acads: acads,
       done: done,
       acadDone: acadDone,
-      logs: logs,
-      rewardUsed: rewardUsed,
-      rewardCustom: readJSON(KEY.rewardCustom, null)
+      logs: logs
     };
   }
 
@@ -949,7 +848,7 @@
       var toRemove = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
-        if (k && (k.indexOf(KEY.donePrefix) === 0 || k.indexOf(KEY.acadDonePrefix) === 0 || k.indexOf(KEY.logPrefix) === 0 || k.indexOf(KEY.rewardUsedPrefix) === 0)) {
+        if (k && (k.indexOf(KEY.donePrefix) === 0 || k.indexOf(KEY.acadDonePrefix) === 0 || k.indexOf(KEY.logPrefix) === 0)) {
           toRemove.push(k);
         }
       }
@@ -962,11 +861,6 @@
       if (Array.isArray(data.acads)) {
         acads = data.acads;
         localStorage.setItem(KEY.acads, JSON.stringify(acads));
-      }
-      if (data.rewardCustom) {
-        localStorage.setItem(KEY.rewardCustom, JSON.stringify(data.rewardCustom));
-      } else {
-        localStorage.removeItem(KEY.rewardCustom);
       }
       if (data.done && typeof data.done === "object") {
         Object.keys(data.done).forEach(function (d) {
@@ -981,11 +875,6 @@
       if (data.logs && typeof data.logs === "object") {
         Object.keys(data.logs).forEach(function (d) {
           localStorage.setItem(KEY.logPrefix + d, JSON.stringify(data.logs[d]));
-        });
-      }
-      if (data.rewardUsed && typeof data.rewardUsed === "object") {
-        Object.keys(data.rewardUsed).forEach(function (d) {
-          localStorage.setItem(KEY.rewardUsedPrefix + d, JSON.stringify(data.rewardUsed[d]));
         });
       }
       if (data.updatedAt) {
@@ -1351,36 +1240,16 @@
     var cheer = document.getElementById("cheer-box");
     var cmsg = document.getElementById("cheer-msg");
     var sub = document.getElementById("hero-sub");
-    var rBanner = document.getElementById("reward-banner");
-    var rText = document.getElementById("reward-banner-text");
-    var rLink = document.getElementById("reward-banner-link");
-    var rw = getTodayReward();
-    var rwUsed = isTodayRewardUsed();
     if (total > 0 && doneCnt === total) {
       cheer.classList.add("all-done");
       cmsg.textContent = "우와, 오늘 숙제 도장 다 모았어요! 최고예요 🎉";
       sub.textContent = "오늘 목표 100% 달성! 정말 멋져요 🌟";
-      if (rwUsed) {
-        rBanner.classList.remove("unlocked");
-        rText.textContent = "✅ 오늘 보상 영상을 이미 봤어요! 내일 또 만나요 🌙";
-        rLink.hidden = true;
-      } else {
-        rBanner.classList.add("unlocked");
-        rText.textContent = "🎬 오늘의 보상 영상: " + rw.title + " (1번만 열려요!)";
-        rLink.href = rw.url;
-        rLink.hidden = false;
-      }
     } else {
       cheer.classList.remove("all-done");
       var left = total - doneCnt;
       cmsg.textContent = left > 0 ? "앞으로 " + left + "개만 더 하면 오늘 도장판 완성!" : "숙제를 추가해 보세요!";
       sub.textContent = "하나씩 끝내고 별 도장을 꾹 눌러 보자!";
-      rBanner.classList.remove("unlocked");
-      rText.textContent = "🔒 숙제를 다 모으면 오늘의 흔한남매 영상이 열려요!";
-      rLink.hidden = true;
     }
-    var rPrev = document.getElementById("reward-preview-title");
-    if (rPrev) rPrev.textContent = "오늘 배정: " + rw.title;
   }
 
   function deleteTask(id) {
@@ -1635,53 +1504,17 @@
     rafId = requestAnimationFrame(frame);
   }
 
-  function isTodayRewardUsed() {
-    return readJSON(KEY.rewardUsedPrefix + today.key, false) === true;
-  }
-
-  function markTodayRewardUsed() {
-    writeJSON(KEY.rewardUsedPrefix + today.key, true);
-    renderTasks();
-    var cLink = document.getElementById("celeb-reward-link");
-    var cTitle = document.getElementById("celeb-reward-title");
-    if (cLink) cLink.hidden = true;
-    if (cTitle) cTitle.textContent = "✅ 오늘 보상 영상은 이미 시청했어요! 내일 또 만나요 🌙";
-  }
-
-  function getTodayReward() {
-    var custom = readJSON(KEY.rewardCustom, null);
-    if (custom && custom.url) {
-      return { title: custom.title || "엄마가 골라 준 오늘의 보상 영상", url: custom.url, isCustom: true };
-    }
-    var num = (today.y * 372 + today.m * 31 + today.d) % REWARD_DEFAULTS.length;
-    return REWARD_DEFAULTS[num];
-  }
-
   function openCelebration(isFull) {
     var st = computeStatsFor(today);
     var allDone = st.total > 0 && st.done === st.total;
-    var rCard = document.getElementById("celeb-reward-card");
     if (allDone) {
       celebTitle.textContent = "오늘 도장 다 모았어!";
-      celebSub.textContent = "하나씩 척척 해내는 모습이 정말 멋져요. 오늘의 영상 선물 🎁";
+      celebSub.textContent = "하나씩 척척 해내는 모습이 정말 멋져요 🌟";
       celebStars.textContent = "⭐".repeat(Math.min(st.total, 8)) || "🌟";
-      var rw = getTodayReward();
-      var cLink = document.getElementById("celeb-reward-link");
-      var cTitle = document.getElementById("celeb-reward-title");
-      if (isTodayRewardUsed()) {
-        cTitle.textContent = "✅ 오늘 보상 영상은 이미 시청했어요! 내일 또 만나요 🌙";
-        cLink.hidden = true;
-      } else {
-        cTitle.textContent = rw.title;
-        cLink.href = rw.url;
-        cLink.hidden = false;
-      }
-      rCard.hidden = false;
     } else {
       celebTitle.textContent = "오늘 " + st.done + "/" + st.total + " 도장!";
       celebSub.textContent = (st.total - st.done) + "개만 더 하면 오늘 도장판 완성! 조금만 더 힘내요 💪";
       celebStars.textContent = "⭐".repeat(Math.min(st.done, 8)) + "·".repeat(Math.min(Math.max(st.total - st.done, 0), 8));
-      rCard.hidden = true;
     }
     modal.hidden = false;
     document.body.style.overflow = "hidden";
@@ -1794,153 +1627,6 @@
     document.getElementById("btn-toggle-acad-form").setAttribute("aria-expanded", "false");
     renderAcads();
     showToast("‘" + newAcad.name + "’ 학원을 추가했어요 🎒");
-  });
-
-  /* ------------------------------------------------------------------
-     보상 영상 변경 폼
-  ------------------------------------------------------------------ */
-  var rewardForm = document.getElementById("reward-form");
-  document.getElementById("btn-toggle-reward-form").addEventListener("click", function () {
-    var open = rewardForm.classList.toggle("open");
-    this.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) {
-      var c = readJSON(KEY.rewardCustom, null);
-      document.getElementById("r-title").value = (c && c.title) || "";
-      document.getElementById("r-url").value = (c && c.url) || "";
-      document.getElementById("r-title").focus();
-    }
-  });
-
-  rewardForm.addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var title = document.getElementById("r-title").value.trim();
-    var url = document.getElementById("r-url").value.trim();
-    if (!url) {
-      removeKey(KEY.rewardCustom);
-      showToast("기본 흔한남매 영상으로 돌아갔어요 🎬");
-    } else {
-      writeJSON(KEY.rewardCustom, { title: title || "오늘의 보상 영상", url: url });
-      showToast("오늘의 보상 영상을 바꿨어요 🎁");
-    }
-    rewardForm.classList.remove("open");
-    document.getElementById("btn-toggle-reward-form").setAttribute("aria-expanded", "false");
-    renderTasks();
-  });
-
-  document.getElementById("reward-banner-link").addEventListener("click", function () {
-    openRewardVideoPlayer();
-  });
-  document.getElementById("celeb-reward-link").addEventListener("click", function () {
-    celebrateModal.hidden = true;
-    openRewardVideoPlayer();
-  });
-  document.getElementById("btn-reset-reward-lock").addEventListener("click", function () {
-    removeKey(KEY.rewardUsedPrefix + today.key);
-    renderTasks();
-    showToast("오늘 보상 영상 잠금을 풀었어요 🔓");
-  });
-
-  /* ------------------------------------------------------------------
-     앱 내 전용 유튜브 플레이어 (1편만 재생 · 다른 영상 전환 즉시 차단)
-  ------------------------------------------------------------------ */
-  var ytPlayer = null;
-  var ytGuardTimer = null;
-  var activeVideoId = null;
-
-  function extractYouTubeId(url) {
-    if (!url) return null;
-    var m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-    return m ? m[1] : null;
-  }
-
-  function closeRewardVideoPlayer(reasonMsg) {
-    clearInterval(ytGuardTimer);
-    ytGuardTimer = null;
-    activeVideoId = null;
-    if (ytPlayer) {
-      try { ytPlayer.stopVideo(); } catch (e) {}
-      try { ytPlayer.destroy(); } catch (e) {}
-      ytPlayer = null;
-    }
-    var wrap = document.querySelector(".video-frame-wrap");
-    if (wrap) wrap.innerHTML = '<div id="yt-player-host"></div>';
-    var vModal = document.getElementById("video-modal");
-    if (vModal) vModal.hidden = true;
-    if (reasonMsg) showToast(reasonMsg);
-  }
-
-  function mountYTPlayer(vid) {
-    if (!window.YT || !window.YT.Player) return;
-    ytPlayer = new window.YT.Player("yt-player-host", {
-      videoId: vid,
-      playerVars: { rel: 0, modestbranding: 1, playsinline: 1, controls: 1, autoplay: 1, fs: 0 },
-      events: {
-        onReady: function (ev) {
-          try { ev.target.playVideo(); } catch (e) {}
-        },
-        onStateChange: function (ev) {
-          if (ev.data === 0) { // ENDED
-            setTimeout(function () {
-              closeRewardVideoPlayer("오늘의 보상 영상 시청 완료! 내일 또 만나요 🎉");
-            }, 600);
-          }
-          try {
-            var vd = ev.target.getVideoData && ev.target.getVideoData();
-            if (vd && vd.video_id && vd.video_id !== activeVideoId) {
-              closeRewardVideoPlayer("다른 영상으로 넘어가서 오늘 시청을 마쳤어요 🌙");
-            }
-          } catch (e) {}
-        },
-        onError: function () {
-          closeRewardVideoPlayer("영상을 불러오지 못했어요 😥");
-        }
-      }
-    });
-    clearInterval(ytGuardTimer);
-    ytGuardTimer = setInterval(function () {
-      if (!ytPlayer || !activeVideoId) return;
-      try {
-        var vd = ytPlayer.getVideoData && ytPlayer.getVideoData();
-        if (vd && vd.video_id && vd.video_id !== activeVideoId) {
-          closeRewardVideoPlayer("다른 영상으로 넘어가서 오늘 시청을 마쳤어요 🌙");
-        }
-      } catch (e) {}
-    }, 500);
-  }
-
-  function openRewardVideoPlayer() {
-    if (isTodayRewardUsed()) {
-      showToast("오늘 보상 영상은 이미 시청했어요! 내일 또 만나요 🌙");
-      return;
-    }
-    var rw = getTodayReward();
-    var vid = extractYouTubeId(rw.url);
-    markTodayRewardUsed();
-    if (!vid) {
-      window.open(rw.url, "_blank", "noopener,noreferrer");
-      return;
-    }
-    activeVideoId = vid;
-    document.getElementById("video-modal-title").textContent = "🎬 " + rw.title;
-    document.getElementById("video-modal").hidden = false;
-
-    if (window.YT && window.YT.Player) {
-      mountYTPlayer(vid);
-    } else {
-      window.onYouTubeIframeAPIReady = function () {
-        if (activeVideoId) mountYTPlayer(activeVideoId);
-      };
-      if (!document.getElementById("yt-iframe-api-js")) {
-        var s = document.createElement("script");
-        s.id = "yt-iframe-api-js";
-        s.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(s);
-      }
-    }
-  }
-
-  document.getElementById("video-close-btn").addEventListener("click", function () {
-    closeRewardVideoPlayer("오늘의 보상 영상 시청 끝! 내일 또 만나요 🌙");
   });
 
   /* ------------------------------------------------------------------

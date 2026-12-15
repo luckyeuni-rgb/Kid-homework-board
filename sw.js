@@ -1,6 +1,6 @@
 /* 숙제 도장판 서비스 워커 — 오프라인에서도 홈 화면 앱처럼 열리게 함.
    파일을 고쳐 배포할 때는 CACHE_VERSION 숫자를 올려 주세요. */
-const CACHE_VERSION = "kid-board-v4";
+const CACHE_VERSION = "kid-board-v5";
 
 const PRECACHE = [
   "./",
